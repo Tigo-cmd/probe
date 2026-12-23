@@ -7,19 +7,22 @@
 export const TESTS = [
   { kind: 'keyboard', group: 'quick', title: 'Keyboard', icon: 'keyboard', minutes: 2, blurb: 'Press every key once. Each one lights up when the computer registers it.' },
   { kind: 'pointer', group: 'quick', title: 'Touchpad and mouse', icon: 'pointer', minutes: 1, blurb: 'Sweep, click, drag and scroll. Each step moves on by itself when it works.' },
-  { kind: 'screen', group: 'quick', title: 'Screen', icon: 'display', minutes: 1, blurb: 'Full-screen colours to spot dead pixels, bright patches and lines.' },
+  { kind: 'screen', pro: true, group: 'quick', title: 'Screen', icon: 'display', minutes: 1, blurb: 'Full-screen colours to spot dead pixels, bright patches and lines.' },
   { kind: 'speakers', group: 'quick', title: 'Speakers', icon: 'speaker', minutes: 1, blurb: 'Sounds play from one side at a time; you say where you heard them.' },
   { kind: 'camera', group: 'quick', title: 'Webcam and microphone', icon: 'camera', minutes: 1, blurb: 'A live picture and a sound meter. Nothing is recorded.' },
   { kind: 'wireless', group: 'quick', title: 'Wi-Fi and Bluetooth', icon: 'wifi', minutes: 1, blurb: 'Finds the radios and checks they are switched on and working.' },
   { kind: 'ports', group: 'quick', title: 'USB ports', icon: 'usb', minutes: 2, blurb: 'Plug a USB stick into each port in turn; each one is detected by itself.' },
   { kind: 'physical', group: 'quick', title: 'Physical inspection', icon: 'checklist', minutes: 2, blurb: 'A guided look at the case, hinges, ports and battery.' },
-  { kind: 'performance', group: 'long', title: 'Performance under load', icon: 'gauge', minutes: 1, blurb: 'Works every processor core flat out to see whether it slows down as it heats up.' },
-  { kind: 'storage', group: 'long', title: 'Drive read speed', icon: 'drive', minutes: 1, blurb: 'Times reading existing files. Read-only: nothing is written.' },
+  { kind: 'performance', pro: true, group: 'long', title: 'Performance under load', icon: 'gauge', minutes: 1, blurb: 'Works every processor core flat out to see whether it slows down as it heats up.' },
+  { kind: 'storage', pro: true, group: 'long', title: 'Drive read speed', icon: 'drive', minutes: 1, blurb: 'Times reading existing files. Read-only: nothing is written.' },
   { kind: 'charger', group: 'long', title: 'Charger', icon: 'plug', minutes: 1, blurb: 'Unplug and plug in again; checks it charges and how fast.' },
-  { kind: 'battery', group: 'long', title: 'Battery drain', icon: 'battery', minutes: 10, blurb: 'Measures how fast the battery empties, unplugged, and estimates real running time.' },
-  { kind: 'memory', group: 'long', title: 'Memory (RAM)', icon: 'memory', minutes: 2, blurb: 'Fills free memory with patterns and reads them back to catch faulty RAM.' },
-  { kind: 'graphics', group: 'long', title: 'Graphics under load', icon: 'graphics', minutes: 1, blurb: 'Heavy 3D drawing for a minute to catch overheating, glitches and driver crashes.' },
+  { kind: 'battery', pro: true, group: 'long', title: 'Battery drain', icon: 'battery', minutes: 10, blurb: 'Measures how fast the battery empties, unplugged, and estimates real running time.' },
+  { kind: 'memory', pro: true, group: 'long', title: 'Memory (RAM)', icon: 'memory', minutes: 2, blurb: 'Fills free memory with patterns and reads them back to catch faulty RAM.' },
+  { kind: 'graphics', pro: true, group: 'long', title: 'Graphics under load', icon: 'graphics', minutes: 1, blurb: 'Heavy 3D drawing for a minute to catch overheating, glitches and driver crashes.' },
 ];
+
+/** Tests that need probe Pro; matches hwprobe::handson::is_pro. */
+export const PRO_KINDS = new Set(TESTS.filter((t) => t.pro).map((t) => t.kind));
 
 export const OUTCOMES = {
   passed: { label: 'Passed', tone: 'green' },

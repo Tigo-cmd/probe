@@ -20,6 +20,7 @@
   import GraphicsTest from './tests/GraphicsTest.svelte';
   import { saveHandsOnResult } from './api.js';
   import { OUTCOMES, TESTS } from './handson.js';
+  import { isPro, openProDialog } from './licence.svelte.js';
   import { machineName } from './present.js';
 
   let { opened, onback, onsaved } = $props();
@@ -105,7 +106,7 @@
             <li class="card">
               <span class="badge {g.id}"><Icon name={t.icon} size={22} /></span>
               <div class="text">
-                <h3>{t.title} <span class="faint small">· about {t.minutes} min</span></h3>
+                <h3>{t.title} <span class="faint small">· about {t.minutes} min</span>{#if t.pro}<span class="pro-tag">Pro</span>{/if}</h3>
                 {#if r}
                   <p class="tone-{o.tone} small result">{o.label}: {r.summary}</p>
                   {#each r.problems.filter((p) => p !== r.summary).slice(0, 3) as p (p)}<p class="faint small">· {p}</p>{/each}
@@ -113,7 +114,11 @@
                   <p class="faint small">{t.blurb}</p>
                 {/if}
               </div>
-              <button class={r ? '' : 'primary'} onclick={() => (running = t.kind)} disabled={!opened.record}>{r ? 'Run again' : 'Start'}</button>
+              {#if t.pro && !isPro()}
+                <button class="locked" onclick={openProDialog}><Icon name="lock" size={14} /> Pro</button>
+              {:else}
+                <button class={r ? '' : 'primary'} onclick={() => (running = t.kind)} disabled={!opened.record}>{r ? 'Run again' : 'Start'}</button>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -126,6 +131,23 @@
 {/if}
 
 <style>
+  .pro-tag {
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: 2px;
+    background: color-mix(in srgb, var(--indigo-fill, var(--blue-fill)) 16%, transparent);
+    color: var(--indigo-fill, var(--blue-fill));
+  }
+  .locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
   .toolbar {
     position: sticky;
     top: 0;

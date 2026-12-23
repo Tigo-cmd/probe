@@ -280,3 +280,14 @@ describe('graphics test', () => {
     expect(graphicsResult({ unavailable: true, perSecond: [] }).outcome).toBe('incomplete');
   });
 });
+
+import { PRO_KINDS } from './handson.js';
+
+describe('free and pro tests', () => {
+  it('locks the six measured tests and keeps the quick ones free', () => {
+    expect([...PRO_KINDS].sort()).toEqual(['battery', 'graphics', 'memory', 'performance', 'screen', 'storage']);
+    for (const free of ['keyboard', 'pointer', 'speakers', 'camera', 'wireless', 'ports', 'physical', 'charger']) {
+      expect(PRO_KINDS.has(free)).toBe(false);
+    }
+  });
+});

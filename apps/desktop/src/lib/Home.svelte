@@ -3,6 +3,7 @@
   import Icon from './Icon.svelte';
   import TeamCard from './TeamCard.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
+  import { isPro, licence, openProDialog } from './licence.svelte.js';
   let {
     onscan,
     onscanlimited,
@@ -23,7 +24,13 @@
 </script>
 
 <main class="home">
-  <div class="topbar"><ThemeSwitch /></div>
+  <div class="topbar">
+    <button class="pro-btn" class:on={isPro()} onclick={openProDialog}>
+      <Icon name={isPro() ? 'sparkle' : 'lock'} size={14} />
+      {isPro() ? (licence.status?.plan === 'shop' ? 'Shop' : 'Pro') : 'Get Pro'}
+    </button>
+    <ThemeSwitch />
+  </div>
   <section class="hero">
     <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
@@ -129,8 +136,21 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 10px;
     height: 32px;
     margin: -40px 0 -24px;
+  }
+  .pro-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pro-btn.on {
+    color: var(--indigo-fill, var(--blue-fill));
   }
   .hero {
     display: grid;

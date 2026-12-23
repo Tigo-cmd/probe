@@ -221,6 +221,46 @@ revoked token or unreachable server stops the pass and leaves scans queued.
 The token is kept in `sync.json` in the app's data folder (owner-only on
 macOS and Linux).
 
+## Free and Pro (probe-licence)
+
+The scan, the score and the quick hands-on tests are free. Six measured tests
+need probe Pro: screen, memory, graphics under load, performance under load,
+drive read speed and battery drain (`hwprobe::handson::is_pro`).
+
+A licence key (`PROBE-XXXXX-XXXXX-XXXXX-XXXXX`) is activated against your own
+licence server, `probe-licence`, which answers with a token signed with your
+Ed25519 key. The app checks that token offline with the public key built into
+it. Activations are 7-day leases renewed whenever the app is online, so one
+key moves from computer to computer as a buyer checks them; the server limits
+how many computers use a key at once and how many different ones in 30 days.
+The server stores only hashes of keys and of machine ids.
+
+Setting it up:
+
+```sh
+cargo build --release -p probe-licence --features server
+probe-licence keygen                      # writes licence-signing.key, prints the public key
+probe-licence serve --listen 127.0.0.1:8650   # behind Caddy or nginx for https
+```
+
+Then set `LICENCE_SERVER` and `LICENCE_PUBLIC_KEY` in
+`apps/desktop/src-tauri/src/licence.rs` and release a new version. Until both
+are set, the app shows the Pro tests as "coming soon".
+
+Selling a key, for example after a bank transfer:
+
+```sh
+probe-licence issue pro --days 7 --note "7-day pass, transfer from Ade"
+probe-licence issue pro --days 30 --note "monthly"
+probe-licence issue shop --days 365 --computers 5 --note "Ikeja Repairs"
+probe-licence list        # short ids, plan, days left, computers active
+probe-licence extend ID --days 30
+probe-licence revoke ID
+```
+
+Back up `licence-signing.key` and the database. Losing the key means
+releasing a new app with a new public key.
+
 ## Scan history and sync queue
 
 `crates/scanstore` keeps scans in SQLite with the C library compiled in, so

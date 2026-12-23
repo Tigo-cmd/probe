@@ -84,6 +84,19 @@ impl HandsOn {
     }
 }
 
+/// Tests that need probe Pro: the measured, longer checks. The rest stay free.
+pub fn is_pro(kind: TestKind) -> bool {
+    matches!(
+        kind,
+        TestKind::Screen
+            | TestKind::Memory
+            | TestKind::Graphics
+            | TestKind::Performance
+            | TestKind::Storage
+            | TestKind::Battery
+    )
+}
+
 pub fn kind_label(kind: TestKind) -> &'static str {
     match kind {
         TestKind::Keyboard => "Keyboard",

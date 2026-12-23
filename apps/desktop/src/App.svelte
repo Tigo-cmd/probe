@@ -5,6 +5,8 @@
   import HandsOn from './lib/HandsOn.svelte';
   import UpdateBanner from './lib/UpdateBanner.svelte';
   import WipeGuide from './lib/WipeGuide.svelte';
+  import ProDialog from './lib/ProDialog.svelte';
+  import { loadLicence } from './lib/licence.svelte.js';
   import {
     deleteStored,
     demoMode,
@@ -42,6 +44,7 @@
     }
   }
   refreshHistory();
+  loadLicence();
   teamStatus()
     .then((t) => (team = t))
     .catch(() => (team = null));
@@ -116,6 +119,7 @@
 {/if}
 
 <UpdateBanner busy={view === 'scanning'} />
+<ProDialog />
 
 {#if view === 'wipe'}
   <WipeGuide os={opened?.scan?.os ?? null} onback={() => (view = wipeFrom)} />

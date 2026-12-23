@@ -321,3 +321,44 @@ export async function readSpeed() {
   requireTauri();
   return invoke('read_speed');
 }
+
+// ---------------------------------------------------------------- licence
+
+const DEMO_LICENCE = () => {
+  const pro = new URLSearchParams(window.location.search).has('pro');
+  return {
+    plan: pro ? 'pro' : 'free',
+    available: true,
+    key: pro ? 'PROBE-7K3QM-•••••-•••••-X9TZP' : null,
+    expires_at: pro ? Math.floor(Date.now() / 1000) + 6 * 86400 : null,
+    lease_until: pro ? Math.floor(Date.now() / 1000) + 6 * 86400 : null,
+    problem: null,
+    buy_url: 'https://probe-pc.github.io/pro.html',
+  };
+};
+
+/** The licence on this computer, checked offline. */
+export async function licenceStatus() {
+  if (import.meta.env.DEV && demoMode) return DEMO_LICENCE();
+  if (!inTauri) return null;
+  return invoke('licence_status');
+}
+
+/** Renew this computer's activation when it is due. Quiet when offline. */
+export async function renewLicence() {
+  if (import.meta.env.DEV && demoMode) return DEMO_LICENCE();
+  if (!inTauri) return null;
+  return invoke('renew_licence');
+}
+
+export async function activateLicence(key) {
+  if (import.meta.env.DEV && demoMode) throw new Error('This is a design preview, so no key was activated.');
+  requireTauri();
+  return invoke('activate_licence', { key });
+}
+
+/** Free this computer's place on the key so it can be used elsewhere. */
+export async function releaseLicence() {
+  requireTauri();
+  return invoke('release_licence');
+}

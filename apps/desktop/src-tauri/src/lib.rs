@@ -9,6 +9,7 @@
 //! If the history cannot be opened the app still scans and reports; it says
 //! why the history is unavailable instead of failing.
 
+pub mod licence;
 pub mod privilege;
 pub mod team;
 
@@ -373,10 +374,43 @@ pub fn record_hands_on(
 #[tauri::command]
 fn save_hands_on_result(
     history: tauri::State<'_, History>,
+    licence: tauri::State<'_, licence::Licence>,
     id: i64,
     result: hwprobe::handson::TestResult,
 ) -> Result<Opened, String> {
+    if hwprobe::handson::is_pro(result.kind) && licence.plan().is_none() {
+        return Err("This test is part of probe Pro.".into());
+    }
     history.with(|s| record_hands_on(s, id, result))
+}
+
+#[tauri::command]
+fn licence_status(licence: tauri::State<'_, licence::Licence>) -> licence::LicenceStatus {
+    licence.status()
+}
+
+#[tauri::command]
+async fn activate_licence(
+    app: tauri::AppHandle,
+    key: String,
+) -> Result<licence::LicenceStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<licence::Licence>().activate(&key))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn renew_licence(app: tauri::AppHandle) -> Result<licence::LicenceStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<licence::Licence>().renew_if_due())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn release_licence(app: tauri::AppHandle) -> Result<licence::LicenceStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<licence::Licence>().release())
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -528,6 +562,8 @@ pub fn run() {
                 Ok(dir) => History::open(dir.join("scans.sqlite3")),
                 Err(e) => History::unavailable(format!("no app data folder: {e}")),
             };
+            let licence =
+                licence::Licence::open(data.as_ref().ok().map(|d| d.join("licence.json")));
             let team = team::Team::open(
                 data.map(|d| d.join("sync.json"))
                     .unwrap_or_else(|_| std::env::temp_dir().join("probe-sync.json")),
@@ -535,6 +571,7 @@ pub fn run() {
             let retry = team.status().configured;
             app.manage(history);
             app.manage(team);
+            app.manage(licence);
             #[cfg(target_os = "linux")]
             allow_media_capture(app);
             // Retry anything left queued from an earlier session, quietly:
@@ -562,6 +599,10 @@ pub fn run() {
             save_scan,
             save_text_report,
             save_seller_report,
+            licence_status,
+            activate_licence,
+            renew_licence,
+            release_licence,
             check_seller_link,
             open_link,
             compare_with,

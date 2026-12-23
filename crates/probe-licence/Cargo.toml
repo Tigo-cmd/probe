@@ -1,0 +1,31 @@
+[package]
+name = "probe-licence"
+description = "Licence keys for probe Pro: signed activation tokens, and the server that issues them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# rusqlite pulls in hashlink, which needs 1.85.
+rust-version = "1.85"
+
+[[bin]]
+name = "probe-licence"
+path = "src/main.rs"
+required-features = ["server"]
+
+[features]
+# The app needs only token checking; the server adds storage and HTTP.
+server = ["dep:rusqlite", "dep:axum", "dep:tokio"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+ed25519-dalek = "2"
+getrandom = "0.3"
+rusqlite = { version = "0.40", features = ["bundled"], optional = true }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "signal"], optional = true }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

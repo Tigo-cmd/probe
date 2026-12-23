@@ -28,6 +28,9 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 tauri-plugin-opener = "2"
+probe-licence = { version = "0.3.0", path = "../../../crates/probe-licence" }
+machine-uid = "0.6.0"
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier", "json"] }
 
 # Camera and microphone for the hands-on test: WebKitGTK keeps media
 # capture off unless the app turns it on and answers the permission request.
