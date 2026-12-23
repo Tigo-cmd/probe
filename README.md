@@ -235,7 +235,8 @@ key moves from computer to computer as a buyer checks them; the server limits
 how many computers use a key at once and how many different ones in 30 days.
 The server stores only hashes of keys and of machine ids.
 
-Setting it up:
+Setting it up: follow [deploy/licence/README.md](deploy/licence/README.md), which
+hosts it on a small server with HTTPS and backups in one script. By hand:
 
 ```sh
 cargo build --release -p probe-licence --features server

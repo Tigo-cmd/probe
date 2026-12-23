@@ -75,7 +75,7 @@ jobs:
             npx tauri build ${{ matrix.tauri_args }}
           fi
       - name: Build the command-line tool and the team server
-        run: cargo build --release -p hwprobe-cli -p probe-sync
+        run: cargo build --release -p hwprobe-cli -p probe-sync -p probe-licence --features probe-licence/server
       - name: Give the files stable names
         shell: bash
         run: |
@@ -100,6 +100,7 @@ jobs:
               cp "$b"/appimage/*.AppImage out/probe-linux-amd64.AppImage
               for s in "$b"/appimage/*.AppImage.sig; do [ -f "$s" ] && cp "$s" out/probe-linux-amd64.AppImage.sig; done
               tar -czf out/hwprobe-linux-amd64.tar.gz -C target/release hwprobe
+              tar -czf out/probe-licence-linux-amd64.tar.gz -C target/release probe-licence
               tar -czf out/probe-sync-linux-amd64.tar.gz -C target/release probe-sync ;;
           esac
           ls -l out
